@@ -11,6 +11,20 @@ SPDX-License-Identifier: Apache-2.0
 
 databow can connect to any database with a compatible ADBC driver.
 
+## Amazon Athena
+
+Install the Amazon Athena driver with dbc:
+
+```sh
+dbc install athena
+```
+
+Connect to Amazon Athena:
+
+```sh
+databow --uri athena://us-east-1/my-workgroup
+```
+
 ## Amazon Redshift
 
 Install the Amazon Redshift driver with dbc:
