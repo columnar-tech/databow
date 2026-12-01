@@ -303,6 +303,20 @@ Connect to GreptimeDB:
 databow --driver mysql --uri 'root:@tcp(localhost:4002)/public'
 ```
 
+## IBM Db2
+
+Install the IBM Db2 driver with dbc:
+
+```sh
+dbc install --pre db2
+```
+
+Connect to IBM Db2:
+
+```sh
+databow --driver db2 --uri 'DATABASE=testdb;UID=db2inst1;PWD=password;HOSTNAME=127.0.0.1;PORT=50000;PROTOCOL=TCPIP'
+```
+
 ## InfluxDB
 
 Install the Arrow Flight SQL driver with dbc:
