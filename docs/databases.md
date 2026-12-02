@@ -134,7 +134,7 @@ dbc install postgresql
 Connect to CedarDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:test@localhost:5432/postgres
+databow --uri postgresql://postgres:test@localhost:5432/postgres
 ```
 
 ## chDB
@@ -168,7 +168,7 @@ dbc install postgresql
 Connect to Citus:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## ClickHouse
@@ -196,7 +196,7 @@ dbc install postgresql
 Connect to CockroachDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://username:password@localhost:26257/db --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://username:password@localhost:26257/db --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## CrateDB
@@ -210,7 +210,7 @@ dbc install postgresql
 Connect to CrateDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://crate@localhost:5432/crate --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://crate@localhost:5432/crate --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## Databricks
@@ -370,7 +370,7 @@ dbc install postgresql
 Connect to Materialize:
 
 ```sh
-databow --driver postgresql --uri postgresql://materialize@localhost:6875/materialize --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://materialize@localhost:6875/materialize --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## Microsoft SQL Server
@@ -426,7 +426,7 @@ dbc install postgresql
 Connect to Neon:
 
 ```sh
-databow --driver postgresql --uri postgresql://cloud_admin:cloud_admin@localhost:55433/postgres
+databow --uri postgresql://cloud_admin:cloud_admin@localhost:55433/postgres
 ```
 
 ## OceanBase Database
@@ -468,7 +468,7 @@ dbc install postgresql
 Connect to ParadeDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## PostgreSQL
@@ -482,7 +482,7 @@ dbc install postgresql
 Connect to PostgreSQL:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## Presto
@@ -644,7 +644,7 @@ dbc install postgresql
 Connect to TimescaleDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## Trino
@@ -700,7 +700,7 @@ dbc install postgresql
 Connect to Yellowbrick:
 
 ```sh
-databow --driver postgresql --uri postgresql://ybdadmin:ybdadmin@localhost:5432/yellowbrick
+databow --uri postgresql://ybdadmin:ybdadmin@localhost:5432/yellowbrick
 ```
 
 ## YugabyteDB
@@ -714,5 +714,5 @@ dbc install postgresql
 Connect to YugabyteDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://yugabyte@localhost:5433/yugabyte
+databow --uri postgresql://yugabyte@localhost:5433/yugabyte
 ```
