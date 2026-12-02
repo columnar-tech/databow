@@ -499,6 +499,22 @@ Connect to Presto:
 databow --driver presto --uri presto://user@localhost:8080/tpch/tiny
 ```
 
+## QuestDB
+
+Install the PostgreSQL driver with dbc:
+
+```sh
+dbc install postgresql
+```
+
+Connect to QuestDB:
+
+```sh
+databow --uri postgresql://admin:quest@localhost:8812/qdb \
+    --option adbc.postgresql.type_resolver_mode=builtin \
+    --statement-option adbc.postgresql.use_copy=false
+```
+
 ## Sail
 
 Install the Arrow Flight SQL driver with dbc:
