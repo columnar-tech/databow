@@ -13,6 +13,8 @@
 - Update oracle example (#55)
 - Add db2 example (#57)
 - Add amazon athena example
+- Add questdb example
+- Drop redundant --driver postgresql from examples
 
 ### ⚙️ Miscellaneous Tasks
 
