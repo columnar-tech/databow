@@ -15,6 +15,7 @@
 - Add amazon athena example
 - Add questdb example
 - Drop redundant --driver postgresql from examples
+- Add risingwave example
 
 ### ⚙️ Miscellaneous Tasks
 
