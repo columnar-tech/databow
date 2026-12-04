@@ -515,6 +515,22 @@ databow --uri postgresql://admin:quest@localhost:8812/qdb \
     --statement-option adbc.postgresql.use_copy=false
 ```
 
+## RisingWave
+
+Install the PostgreSQL driver with dbc:
+
+```sh
+dbc install postgresql
+```
+
+Connect to RisingWave:
+
+```sh
+databow --uri postgresql://root@localhost:4566/dev \
+    --option adbc.postgresql.type_resolver_mode=builtin \
+    --statement-option adbc.postgresql.use_copy=false
+```
+
 ## Sail
 
 Install the Arrow Flight SQL driver with dbc:
