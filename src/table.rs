@@ -191,9 +191,16 @@ impl fmt::Display for RenderedTable {
     }
 }
 
+pub fn is_empty_result(results: &[RecordBatch]) -> bool {
+    results.iter().all(|batch| batch.num_columns() == 0)
+}
+
 /// Print results without truncation, as for `--query`, `--file` and stdin.
 /// Like before truncation was added, long values wrap to fit the terminal.
 pub fn print_batches(results: &[RecordBatch], options: RenderOptions) -> Result<(), ArrowError> {
+    if is_empty_result(results) {
+        return Ok(());
+    }
     let mut rendered = render_table(results, options)?;
     if options.limits.max_width.is_none() {
         rendered
@@ -495,6 +502,27 @@ mod tests {
         // Should not panic on empty results
         let result = print_batches(&results, RenderOptions::default());
         assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_is_empty_result() {
+        assert!(is_empty_result(&[]));
+        let no_columns = RecordBatch::new_empty(Arc::new(Schema::empty()));
+        assert!(is_empty_result(&[no_columns]));
+        let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, true)]));
+        let no_rows = RecordBatch::new_empty(schema.clone());
+        assert!(!is_empty_result(&[no_rows.clone(), no_rows.clone()]));
+        let one_row =
+            RecordBatch::try_new(schema, vec![Arc::new(Int32Array::from(vec![1]))]).unwrap();
+        assert!(!is_empty_result(&[no_rows, one_row]));
+    }
+
+    #[test]
+    fn test_render_table_zero_rows_shows_header() {
+        let schema = Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, true)]));
+        let rendered =
+            render_table(&[RecordBatch::new_empty(schema)], RenderOptions::default()).unwrap();
+        assert!(rendered.to_string().contains("id"));
     }
 
     #[test]

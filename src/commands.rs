@@ -5,7 +5,8 @@
 
 use crate::pager::{self, PagerMode, PagerSettings};
 use crate::table::{
-    Limit, RenderOptions, TableMode, TruncationOptions, render_table, terminal_width,
+    Limit, RenderOptions, TableMode, TruncationOptions, is_empty_result, render_table,
+    terminal_width,
 };
 use arrow_array::RecordBatch;
 use clap::ValueEnum;
@@ -286,6 +287,9 @@ pub fn display_result(
     options: RenderOptions,
     pager: &PagerSettings,
 ) -> Result<(), String> {
+    if is_empty_result(batches) {
+        return Ok(());
+    }
     let rendered =
         render_table(batches, options).map_err(|err| format!("Failed to print batches: {err}"))?;
     if pager.should_page(rendered.shown_rows(), rendered.width(), terminal_width()) {
