@@ -108,6 +108,18 @@ Read and execute file and exit
 databow --driver duckdb --file select_example.sql
 ```
 
+### --prql
+
+Write queries in [PRQL](https://prql-lang.org) instead of SQL
+
+```sh
+databow --driver duckdb --prql --query "from employees | filter country == 'USA' | take 10"
+```
+
+Applies to `--query`, `--file`, stdin, and the interactive shell, where queries are still ended with `;`. Queries are compiled to generic SQL; to target a specific SQL dialect, start the query with a `prql target:sql.<dialect>` header, such as `prql target:sql.duckdb`. See the [PRQL documentation](https://prql-lang.org/book/project/target.html) for the available dialects.
+
+This argument is only available when databow is built with the `prql` feature (see [Installation](installation.md#prql)).
+
 ### --output
 
 Write result to file
