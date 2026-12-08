@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### 🐛 Bug Fixes
+
+- Skip table output for results with no columns
+
 ### 📚 Documentation
 
 - Remove use_copy option from CedarDB example
