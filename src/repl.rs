@@ -102,6 +102,9 @@ pub fn run_repl(
 
     loop {
         let signal = line_editor.read_line(&prompt);
+        if let Some(error) = line_editor.take_history_save_error() {
+            eprintln!("Warning: failed to save databow history: {error}");
+        }
         match signal {
             Ok(Signal::Success(buffer)) => {
                 ctrl_c_count = 0;

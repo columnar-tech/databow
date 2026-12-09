@@ -15,9 +15,37 @@ use reedline::{
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Map, Value};
+#[cfg(unix)]
+use std::path::Path;
 use std::path::PathBuf;
 
 const CONNECTION_KEY: &str = "connection";
+
+#[cfg(unix)]
+fn prepare_history_file(path: &Path) -> std::io::Result<()> {
+    use std::fs::{DirBuilder, OpenOptions};
+    use std::io::ErrorKind;
+    use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+
+    if let Some(parent) = path.parent() {
+        DirBuilder::new()
+            .recursive(true)
+            .mode(0o700)
+            .create(parent)?;
+    }
+
+    // Create the file with private permissions before SQLite opens it.
+    match OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+    {
+        Ok(_) => Ok(()),
+        Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
+        Err(error) => Err(error),
+    }
+}
 
 /// Safe identity metadata for the connection associated with a history row.
 ///
@@ -138,6 +166,9 @@ impl HistoryAdapter {
         session: Option<HistorySessionId>,
         session_timestamp: chrono::DateTime<Utc>,
     ) -> Result<Self> {
+        #[cfg(unix)]
+        prepare_history_file(&path)?;
+
         Ok(Self::new(
             SqliteBackedHistory::with_file(path, session, Some(session_timestamp))?,
             identity,
@@ -200,16 +231,9 @@ fn erase_extra(item: HistoryItem<HistoryExtraInfo>) -> HistoryItem {
 
 impl History for HistoryAdapter {
     fn save(&mut self, item: HistoryItem) -> Result<HistoryItem> {
-        let original = item.clone();
-        match self.backend.save_with_extra(self.typed_item(item)) {
-            Ok(saved) => Ok(erase_extra(saved)),
-            Err(error) => {
-                // Reedline currently expects save to succeed and panics on an
-                // error. Keep the REPL usable when persistent history fails.
-                eprintln!("Warning: failed to save databow history: {error:?}");
-                Ok(original)
-            }
-        }
+        self.backend
+            .save_with_extra(self.typed_item(item))
+            .map(erase_extra)
     }
 
     fn load(&self, id: HistoryItemId) -> Result<HistoryItem> {
@@ -512,6 +536,23 @@ mod tests {
         assert_eq!(history.session(), session);
         let query = SearchQuery::everything(SearchDirection::Forward, session);
         assert_eq!(history.count(query).unwrap(), 2);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn new_persistent_history_is_private() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempdir().unwrap();
+        let history_dir = dir.path().join("databow");
+        let path = history_dir.join("history.sqlite3");
+        let _history = HistoryAdapter::persistent(path.clone(), profile_identity(), None).unwrap();
+
+        assert_eq!(
+            history_dir.metadata().unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
     }
 
     #[test]
