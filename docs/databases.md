@@ -11,6 +11,20 @@ SPDX-License-Identifier: Apache-2.0
 
 databow can connect to any database with a compatible ADBC driver.
 
+## Amazon Athena
+
+Install the Amazon Athena driver with dbc:
+
+```sh
+dbc install athena
+```
+
+Connect to Amazon Athena:
+
+```sh
+databow --uri athena://us-east-1/my-workgroup
+```
+
 ## Amazon Redshift
 
 Install the Amazon Redshift driver with dbc:
@@ -120,7 +134,7 @@ dbc install postgresql
 Connect to CedarDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:test@localhost:5432/postgres
+databow --uri postgresql://postgres:test@localhost:5432/postgres
 ```
 
 ## chDB
@@ -154,7 +168,7 @@ dbc install postgresql
 Connect to Citus:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## ClickHouse
@@ -182,7 +196,7 @@ dbc install postgresql
 Connect to CockroachDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://username:password@localhost:26257/db --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://username:password@localhost:26257/db --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## CrateDB
@@ -196,7 +210,7 @@ dbc install postgresql
 Connect to CrateDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://crate@localhost:5432/crate --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://crate@localhost:5432/crate --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## Databricks
@@ -252,7 +266,7 @@ databow --driver duckdb --option path=data.db
 Install the Quack driver with dbc:
 
 ```sh
-dbc install --pre quack
+dbc install quack
 ```
 
 Connect to a DuckDB Quack server:
@@ -289,20 +303,6 @@ Connect to Firebolt:
 databow --driver firebolt --uri 'firebolt://localhost:3473?ssl_mode=disable'
 ```
 
-## GizmoSQL
-
-Install the Arrow Flight SQL driver with dbc:
-
-```sh
-dbc install flightsql
-```
-
-Connect to GizmoSQL:
-
-```sh
-databow --driver flightsql --uri grpc+tcp://localhost:31337 --username gizmosql_user --password gizmosql_password
-```
-
 ## GreptimeDB
 
 Install the MySQL driver with dbc:
@@ -315,6 +315,20 @@ Connect to GreptimeDB:
 
 ```sh
 databow --driver mysql --uri 'root:@tcp(localhost:4002)/public'
+```
+
+## IBM Db2
+
+Install the IBM Db2 driver with dbc:
+
+```sh
+dbc install --pre db2
+```
+
+Connect to IBM Db2:
+
+```sh
+databow --driver db2 --uri 'DATABASE=testdb;UID=db2inst1;PWD=password;HOSTNAME=127.0.0.1;PORT=50000;PROTOCOL=TCPIP'
 ```
 
 ## InfluxDB
@@ -333,16 +347,16 @@ databow --driver flightsql --uri grpc+tcp://localhost:8181 --option 'adbc.flight
 
 ## MariaDB
 
-Install the MySQL driver with dbc:
+Install the MariaDB driver with dbc:
 
 ```sh
-dbc install mysql
+dbc install mariadb
 ```
 
 Connect to MariaDB:
 
 ```sh
-databow --driver mysql --uri 'root:my-secret-pw@tcp(localhost:3306)/sys'
+databow --uri mariadb://root:my-secret-pw@localhost:3306/sys
 ```
 
 ## Materialize
@@ -356,7 +370,7 @@ dbc install postgresql
 Connect to Materialize:
 
 ```sh
-databow --driver postgresql --uri postgresql://materialize@localhost:6875/materialize --statement-option adbc.postgresql.use_copy=false
+databow --uri postgresql://materialize@localhost:6875/materialize --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## Microsoft SQL Server
@@ -375,16 +389,16 @@ databow --driver mssql --uri sqlserver://sa:pwd@localhost:1433?database=demo
 
 ## MotherDuck
 
-Install the DuckDB driver with dbc:
+Install the MotherDuck driver with dbc:
 
 ```sh
-dbc install duckdb
+dbc install --pre motherduck
 ```
 
 Connect to MotherDuck:
 
 ```sh
-databow --driver duckdb --option path=md:sample_data
+databow --uri motherduck://pg.us-east-1-aws.motherduck.com/sample_data
 ```
 
 ## MySQL
@@ -412,7 +426,7 @@ dbc install postgresql
 Connect to Neon:
 
 ```sh
-databow --driver postgresql --uri postgresql://cloud_admin:cloud_admin@localhost:55433/postgres
+databow --uri postgresql://cloud_admin:cloud_admin@localhost:55433/postgres
 ```
 
 ## OceanBase Database
@@ -434,13 +448,13 @@ databow --driver mysql --uri 'root@tcp(localhost:2881)/oceanbase'
 Install the Oracle Database driver with dbc:
 
 ```sh
-dbc install oracle
+dbc install --pre oracle
 ```
 
 Connect to Oracle Database:
 
 ```sh
-databow --driver oracle --uri oracle://system:password@localhost:1521/FREEPDB1
+databow --uri oracle://system:password@localhost:1521/FREEPDB1
 ```
 
 ## ParadeDB
@@ -454,7 +468,7 @@ dbc install postgresql
 Connect to ParadeDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## PostgreSQL
@@ -468,7 +482,7 @@ dbc install postgresql
 Connect to PostgreSQL:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## Presto
@@ -483,6 +497,38 @@ Connect to Presto:
 
 ```sh
 databow --driver presto --uri presto://user@localhost:8080/tpch/tiny
+```
+
+## QuestDB
+
+Install the PostgreSQL driver with dbc:
+
+```sh
+dbc install postgresql
+```
+
+Connect to QuestDB:
+
+```sh
+databow --uri postgresql://admin:quest@localhost:8812/qdb \
+    --option adbc.postgresql.type_resolver_mode=builtin \
+    --statement-option adbc.postgresql.use_copy=false
+```
+
+## RisingWave
+
+Install the PostgreSQL driver with dbc:
+
+```sh
+dbc install postgresql
+```
+
+Connect to RisingWave:
+
+```sh
+databow --uri postgresql://root@localhost:4566/dev \
+    --option adbc.postgresql.type_resolver_mode=builtin \
+    --statement-option adbc.postgresql.use_copy=false
 ```
 
 ## Sail
@@ -561,6 +607,20 @@ Connect to StarRocks:
 databow --driver flightsql --uri grpc://localhost:9408 --username root
 ```
 
+## Supabase
+
+Install the PostgreSQL driver with dbc:
+
+```sh
+dbc install postgresql
+```
+
+Connect to Supabase:
+
+```sh
+databow --uri 'postgresql://username:password@aws-0-us-east-2.pooler.supabase.com:5432/postgres?sslmode=require'
+```
+
 ## Teradata
 
 Install the Teradata driver with dbc:
@@ -600,7 +660,7 @@ dbc install postgresql
 Connect to TimescaleDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://postgres:password@localhost:5432/postgres
+databow --uri postgresql://postgres:password@localhost:5432/postgres
 ```
 
 ## Trino
@@ -631,6 +691,20 @@ Connect to Vitess:
 databow --driver mysql --uri 'root@tcp(localhost:33577)/test'
 ```
 
+## XTDB
+
+Install the Arrow Flight SQL driver with dbc:
+
+```sh
+dbc install flightsql
+```
+
+Connect to XTDB:
+
+```sh
+databow --driver flightsql --uri grpc://localhost:3000
+```
+
 ## Yellowbrick
 
 Install the PostgreSQL driver with dbc:
@@ -642,7 +716,7 @@ dbc install postgresql
 Connect to Yellowbrick:
 
 ```sh
-databow --driver postgresql --uri postgresql://ybdadmin:ybdadmin@localhost:5432/yellowbrick
+databow --uri postgresql://ybdadmin:ybdadmin@localhost:5432/yellowbrick
 ```
 
 ## YugabyteDB
@@ -656,5 +730,5 @@ dbc install postgresql
 Connect to YugabyteDB:
 
 ```sh
-databow --driver postgresql --uri postgresql://yugabyte@localhost:5433/yugabyte
+databow --uri postgresql://yugabyte@localhost:5433/yugabyte
 ```

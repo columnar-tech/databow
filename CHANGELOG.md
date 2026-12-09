@@ -1,13 +1,32 @@
 ## [unreleased]
 
-### 🚀 Features
+### 🐛 Bug Fixes
 
-- Add SQLite-backed interactive history with safe connection metadata (#32); store it in the platform state/data directory
+- Skip table output for results with no columns
 
 ### 📚 Documentation
 
 - Remove use_copy option from CedarDB example
 - Add Materialize example
+- Add XTDB example (#46)
+- Remove GizmoSQL example
+- Remove --pre from dbc install quack (#47)
+- Update mariadb example (#51)
+- Update motherduck example
+- Add supabase example (#53)
+- Update oracle example (#55)
+- Add db2 example (#57)
+- Add amazon athena example
+- Add questdb example
+- Drop redundant --driver postgresql from examples
+- Add risingwave example
+
+### ⚙️ Miscellaneous Tasks
+
+- Harden GitHub Actions workflows with zizmor (#39)
+- Add ignore paths
+- Bump GitHub Actions to latest pinned versions
+- Split docs workflow into build and deploy jobs
 ## [0.2.0] - 2026-10-14
 
 ### 🚀 Features
