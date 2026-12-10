@@ -573,6 +573,20 @@ Connect to Snowflake:
 databow --driver snowflake --uri snowflake://user:pwd@myorg-account1/ANALYTICS_DB/SALES_DATA?warehouse=WH_XL&role=ANALYST
 ```
 
+## SpurDB
+
+Install the Arrow Flight SQL driver with dbc:
+
+```sh
+dbc install flightsql
+```
+
+Connect to StarRocks:
+
+```sh
+databow --driver flightsql --uri grpc://localhost:8815
+```
+
 ## SQLite
 
 Install the SQLite driver with dbc:
