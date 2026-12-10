@@ -21,6 +21,7 @@
 - Drop redundant --driver postgresql from examples
 - Add risingwave example
 - Add spurdb example
+- Fix database name in SpurDB connection example
 
 ### ⚙️ Miscellaneous Tasks
 
