@@ -20,6 +20,7 @@
 - Add questdb example
 - Drop redundant --driver postgresql from examples
 - Add risingwave example
+- Add spurdb example
 
 ### ⚙️ Miscellaneous Tasks
 
