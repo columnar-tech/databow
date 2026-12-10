@@ -581,7 +581,7 @@ Install the Arrow Flight SQL driver with dbc:
 dbc install flightsql
 ```
 
-Connect to StarRocks:
+Connect to SpurDB:
 
 ```sh
 databow --driver flightsql --uri grpc://localhost:8815
