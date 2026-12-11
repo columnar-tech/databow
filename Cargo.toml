@@ -8,7 +8,7 @@ readme = "README.md"
 repository = "https://github.com/columnar-tech/databow"
 keywords = ["database", "sql", "adbc"]
 categories = ["command-line-utilities", "database"]
-include = ["/src", "/themes", "build.rs", "LICENSE", "README.md"]
+include = ["/src", "/syntaxes", "/themes", "build.rs", "LICENSE", "README.md"]
 
 [dependencies]
 adbc_core = "0.24.0"
@@ -21,11 +21,16 @@ clap = { version = "4.6.7", features = ["derive"] }
 comfy-table = "8.0.1"
 nu-ansi-term = "0.50.3"
 parquet = { version = "59.3.0", default-features = false, features = ["arrow", "snap"] }
+prqlc = { version = "0.13.14", default-features = false, optional = true }
 reedline = "0.52.0"
 syntect = "5.3.0"
 tempfile = "3.27.0"
 terminal-colorsaurus = "1.0.3"
 unicode-width = "0.2.2"
+
+[features]
+# Accept PRQL (https://prql-lang.org) queries with `--prql`.
+prql = ["dep:prqlc"]
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2.189"

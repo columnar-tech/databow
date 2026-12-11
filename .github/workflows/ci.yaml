@@ -52,6 +52,12 @@ jobs:
       - name: test
         run: cargo test
 
+      - name: lint (prql)
+        run: cargo clippy --all-targets --features prql -- -D warnings
+
+      - name: test (prql)
+        run: cargo test --features prql
+
   # Compile the Windows-only code (console Ctrl-C handling, running the pager
   # through cmd) and run the unit tests. The integration tests need bash and
   # an ADBC driver, so they only run on Linux.
@@ -79,3 +85,6 @@ jobs:
 
       - name: test
         run: cargo test --bins
+
+      - name: lint (prql)
+        run: cargo clippy --all-targets --features prql -- -D warnings

@@ -4,10 +4,15 @@
 use std::process::Command;
 use tempfile::NamedTempFile;
 
+/// The databow binary built for this test run, with the same features.
+fn databow() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_databow"))
+}
+
 #[test]
 fn test_cli_help() {
-    let output = Command::new("cargo")
-        .args(["run", "--", "--help"])
+    let output = databow()
+        .args(["--help"])
         .output()
         .expect("Failed to execute command");
 
@@ -19,8 +24,8 @@ fn test_cli_help() {
 
 #[test]
 fn test_cli_version() {
-    let output = Command::new("cargo")
-        .args(["run", "--", "--version"])
+    let output = databow()
+        .args(["--version"])
         .output()
         .expect("Failed to execute command");
 
@@ -31,10 +36,7 @@ fn test_cli_version() {
 
 #[test]
 fn test_cli_requires_driver() {
-    let output = Command::new("cargo")
-        .args(["run"])
-        .output()
-        .expect("Failed to execute command");
+    let output = databow().output().expect("Failed to execute command");
 
     // Should fail without required driver argument
     assert!(!output.status.success());
@@ -42,15 +44,8 @@ fn test_cli_requires_driver() {
 
 #[test]
 fn test_query_argument() {
-    let output = Command::new("cargo")
-        .args([
-            "run",
-            "--",
-            "--driver",
-            "duckdb",
-            "--query",
-            "SELECT 42 AS answer",
-        ])
+    let output = databow()
+        .args(["--driver", "duckdb", "--query", "SELECT 42 AS answer"])
         .output()
         .expect("Failed to execute command");
 
@@ -64,15 +59,8 @@ fn test_query_argument() {
 fn test_driver_inferred_from_uri_scheme() {
     // No --driver or --profile: the driver should be inferred from the
     // `duckdb:` URI scheme.
-    let output = Command::new("cargo")
-        .args([
-            "run",
-            "--",
-            "--uri",
-            "duckdb::memory:",
-            "--query",
-            "SELECT 42 AS answer",
-        ])
+    let output = databow()
+        .args(["--uri", "duckdb::memory:", "--query", "SELECT 42 AS answer"])
         .output()
         .expect("Failed to execute command");
 
@@ -85,8 +73,8 @@ fn test_driver_inferred_from_uri_scheme() {
 #[test]
 fn test_no_driver_no_scheme_uri_errors() {
     // A URI with no scheme and no --driver/--profile should still error.
-    let output = Command::new("cargo")
-        .args(["run", "--", "--uri", "plain_path", "--query", "SELECT 1"])
+    let output = databow()
+        .args(["--uri", "plain_path", "--query", "SELECT 1"])
         .output()
         .expect("Failed to execute command");
 
@@ -97,10 +85,8 @@ fn test_no_driver_no_scheme_uri_errors() {
 
 #[test]
 fn test_statement_option_rejected_by_driver() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "duckdb",
             "--statement-option",
@@ -121,10 +107,8 @@ fn test_statement_option_rejected_by_driver() {
 
 #[test]
 fn test_statement_option_invalid_format() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "duckdb",
             "--statement-option",
@@ -152,8 +136,8 @@ fn test_file_argument() {
         .write_all(b"SELECT 99 AS result;")
         .expect("Failed to write to temp file");
 
-    let output = Command::new("cargo")
-        .args(["run", "--", "--driver", "duckdb", "--file", &file_path])
+    let output = databow()
+        .args(["--driver", "duckdb", "--file", &file_path])
         .output()
         .expect("Failed to execute command");
 
@@ -167,7 +151,8 @@ fn test_file_argument() {
 fn test_stdin_piping() {
     let output = Command::new("bash")
         .arg("-c")
-        .arg("echo 'SELECT 77 AS value;' | cargo run -- --driver duckdb")
+        .arg("echo 'SELECT 77 AS value;' | \"$DATABOW\" --driver duckdb")
+        .env("DATABOW", env!("CARGO_BIN_EXE_databow"))
         .output()
         .expect("Failed to execute command");
 
@@ -179,15 +164,8 @@ fn test_stdin_piping() {
 
 #[test]
 fn test_file_not_found_error() {
-    let output = Command::new("cargo")
-        .args([
-            "run",
-            "--",
-            "--driver",
-            "duckdb",
-            "--file",
-            "/nonexistent/file.sql",
-        ])
+    let output = databow()
+        .args(["--driver", "duckdb", "--file", "/nonexistent/file.sql"])
         .output()
         .expect("Failed to execute command");
 
@@ -198,15 +176,8 @@ fn test_file_not_found_error() {
 
 #[test]
 fn test_invalid_sql_error() {
-    let output = Command::new("cargo")
-        .args([
-            "run",
-            "--",
-            "--driver",
-            "duckdb",
-            "--query",
-            "INVALID SQL SYNTAX",
-        ])
+    let output = databow()
+        .args(["--driver", "duckdb", "--query", "INVALID SQL SYNTAX"])
         .output()
         .expect("Failed to execute command");
 
@@ -217,10 +188,8 @@ fn test_invalid_sql_error() {
 
 #[test]
 fn test_conflicting_query_and_file_arguments() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "duckdb",
             "--query",
@@ -238,10 +207,8 @@ fn test_conflicting_query_and_file_arguments() {
 
 #[test]
 fn test_profile_and_driver_mutually_exclusive() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--profile",
             "test_profile",
             "--driver",
@@ -259,10 +226,8 @@ fn test_profile_and_driver_mutually_exclusive() {
 
 #[test]
 fn test_profile_not_found_error() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--profile",
             "nonexistent_profile_xyz123",
             "--query",
@@ -299,15 +264,8 @@ driver = "duckdb"
         )
         .expect("Failed to write to temp file");
 
-    let output = Command::new("cargo")
-        .args([
-            "run",
-            "--",
-            "--profile",
-            &profile_path,
-            "--query",
-            "SELECT 42 AS answer",
-        ])
+    let output = databow()
+        .args(["--profile", &profile_path, "--query", "SELECT 42 AS answer"])
         .output()
         .expect("Failed to execute command");
 
@@ -341,8 +299,8 @@ driver = "duckdb"
         .expect("Failed to write to temp file");
 
     let uri = format!("profile://{profile_path}");
-    let output = Command::new("cargo")
-        .args(["run", "--", "--uri", &uri, "--query", "SELECT 42 AS answer"])
+    let output = databow()
+        .args(["--uri", &uri, "--query", "SELECT 42 AS answer"])
         .output()
         .expect("Failed to execute command");
 
@@ -375,10 +333,8 @@ driver = "duckdb"
         .expect("Failed to write to temp file");
 
     // Use --uri to override and specify in-memory database
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--profile",
             &profile_path,
             "--uri",
@@ -420,10 +376,8 @@ uri = ":memory:"
 
     // Just verify a profile can be loaded and a query executed
     // (option handling varies by driver, so we don't test specific options)
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--profile",
             &profile_path,
             "--query",
@@ -467,10 +421,8 @@ fn test_profile_env_var_substitution() {
         .write_all(profile_contents.as_bytes())
         .expect("write profile");
 
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--profile",
             &profile_path,
             "--query",
@@ -499,10 +451,8 @@ fn test_profile_env_var_substitution() {
 
 #[test]
 fn test_timestamp_with_time_zone() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "duckdb",
             "--query",
@@ -527,10 +477,8 @@ fn test_timestamp_with_time_zone() {
 
 #[test]
 fn test_invalid_output_extension_fails_before_connect() {
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "nonexistent_driver",
             "--query",
@@ -553,10 +501,8 @@ fn test_invalid_output_extension_fails_before_connect() {
 fn test_blank_query_with_output_fails_before_connect() {
     let dir = tempfile::tempdir().unwrap();
     let out = dir.path().join("out.csv");
-    let output = Command::new("cargo")
+    let output = databow()
         .args([
-            "run",
-            "--",
             "--driver",
             "nonexistent_driver",
             "--query",
@@ -572,4 +518,83 @@ fn test_blank_query_with_output_fails_before_connect() {
     // Rejected before trying to load the (nonexistent) driver.
     assert!(stderr.contains("No query to execute"), "stderr: {stderr}");
     assert!(!out.exists());
+}
+
+#[cfg(not(feature = "prql"))]
+#[test]
+fn test_prql_flag_requires_feature() {
+    let output = databow()
+        .args(["--driver", "duckdb", "--prql", "--query", "from t"])
+        .output()
+        .expect("Failed to execute command");
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("--prql"), "stderr: {stderr}");
+}
+
+#[cfg(feature = "prql")]
+#[test]
+fn test_prql_query_argument() {
+    let output = databow()
+        .args([
+            "--driver",
+            "duckdb",
+            "--prql",
+            "--query",
+            "from [{a = 1}, {a = 2}] | filter a > 1 | derive answer = a * 21 | select {answer}",
+        ])
+        .output()
+        .expect("Failed to execute command");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "stderr: {stderr}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("answer"));
+    assert!(stdout.contains("42"));
+}
+
+#[cfg(feature = "prql")]
+#[test]
+fn test_prql_file_argument() {
+    use std::io::Write;
+
+    let mut temp_file = NamedTempFile::with_suffix(".prql").expect("Failed to create temp file");
+    temp_file
+        .write_all(b"prql target:sql.duckdb\n\nfrom [{result = 99}]\nselect {result}\n")
+        .expect("Failed to write to temp file");
+    let file_path = temp_file.path().to_string_lossy().to_string();
+
+    let output = databow()
+        .args(["--driver", "duckdb", "--prql", "--file", &file_path])
+        .output()
+        .expect("Failed to execute command");
+
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "stderr: {stderr}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("result"));
+    assert!(stdout.contains("99"));
+}
+
+#[cfg(feature = "prql")]
+#[test]
+fn test_prql_compile_error_fails_before_connect() {
+    // The driver does not exist, so the error must come from the PRQL
+    // compiler rather than from connecting.
+    let output = databow()
+        .args([
+            "--driver",
+            "nonexistent_driver",
+            "--prql",
+            "--query",
+            "from t | filter a ==",
+        ])
+        .output()
+        .expect("Failed to execute command");
+
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Error"), "stderr: {stderr}");
+    assert!(!stderr.contains("nonexistent_driver"), "stderr: {stderr}");
 }
