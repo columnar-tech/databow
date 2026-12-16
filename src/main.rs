@@ -5,6 +5,7 @@ mod cli;
 mod commands;
 mod database;
 mod highlighter;
+mod language;
 mod output;
 mod pager;
 mod repl;
@@ -22,6 +23,7 @@ fn main() {
         query_source,
         table_mode,
         output_path,
+        language,
     } = parse_args();
     let statement_options = database::build_statement_options(statement_options);
 
@@ -32,6 +34,7 @@ fn main() {
         });
         repl::run_repl(
             connection,
+            language,
             table_mode,
             table::TruncationOptions::default(),
             &statement_options,
@@ -39,31 +42,37 @@ fn main() {
         return;
     }
 
-    let sql = match query_source {
-        QuerySource::Query(sql) => sql,
+    let query = match query_source {
+        QuerySource::Query(query) => query,
         QuerySource::File(path) => std::fs::read_to_string(&path).unwrap_or_else(|e| {
             eprintln!("Failed to read file {}: {e}", path.display());
             exit(1);
         }),
         QuerySource::Stdin => {
-            let mut sql = String::new();
+            let mut query = String::new();
             std::io::stdin()
-                .read_to_string(&mut sql)
+                .read_to_string(&mut query)
                 .unwrap_or_else(|e| {
                     eprintln!("Failed to read from stdin: {e}");
                     exit(1);
                 });
-            sql
+            query
         }
         QuerySource::Interactive => unreachable!(),
     };
 
     // A blank query has no result schema, so there is nothing meaningful to
     // write; fail rather than silently producing an empty or garbage file.
-    if output_path.is_some() && sql.trim().is_empty() {
+    if output_path.is_some() && query.trim().is_empty() {
         eprintln!("No query to execute; refusing to write an empty output file");
         exit(1);
     }
+
+    // Translate before connecting so that an invalid query fails fast.
+    let sql = language.to_sql(&query).unwrap_or_else(|e| {
+        eprintln!("{e}");
+        exit(1);
+    });
 
     let mut connection = database::initialize_connection(connection).unwrap_or_else(|e| {
         eprintln!("{e}");

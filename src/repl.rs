@@ -4,6 +4,7 @@
 use crate::commands::{self, Outcome, ReplState};
 use crate::database;
 use crate::highlighter::SyntectHighlighter;
+use crate::language::QueryLanguage;
 use crate::pager::PagerSettings;
 use crate::table::{RenderOptions, TableMode, TruncationOptions};
 use adbc_core::Connection;
@@ -73,6 +74,7 @@ fn format_banner(version: &str, vendor: &database::VendorInfo) -> String {
 
 pub fn run_repl(
     mut connection: impl Connection,
+    language: QueryLanguage,
     table_mode: TableMode,
     truncation: TruncationOptions,
     statement_options: &[(OptionStatement, OptionValue)],
@@ -81,7 +83,7 @@ pub fn run_repl(
     println!("{}", format_banner(env!("CARGO_PKG_VERSION"), &vendor));
 
     let mut line_editor = Reedline::create()
-        .with_highlighter(Box::new(SyntectHighlighter::new()))
+        .with_highlighter(Box::new(SyntectHighlighter::new(language)))
         .with_validator(Box::new(SqlValidator));
     let prompt = SqlPrompt;
     let mut ctrl_c_count: u8 = 0;
@@ -111,18 +113,25 @@ pub fn run_repl(
                     continue;
                 }
 
-                let sql = buffer.trim_end().trim_end_matches(';');
                 // Free the previous result before running the next query so
                 // two full results are never held at once.
                 state.last_result = None;
-                let batches = match database::execute_query(&mut connection, sql, statement_options)
-                {
-                    Ok(result) => result.batches,
+                let query = buffer.trim_end().trim_end_matches(';');
+                let sql = match language.to_sql(query) {
+                    Ok(sql) => sql,
                     Err(err) => {
                         eprintln!("{err}");
                         continue;
                     }
                 };
+                let batches =
+                    match database::execute_query(&mut connection, &sql, statement_options) {
+                        Ok(result) => result.batches,
+                        Err(err) => {
+                            eprintln!("{err}");
+                            continue;
+                        }
+                    };
                 // Resolve per query so terminal resizes are picked up.
                 let options = RenderOptions {
                     mode: state.table_mode,

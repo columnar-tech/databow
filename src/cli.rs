@@ -1,6 +1,7 @@
 // Copyright 2026 Columnar Technologies Inc.
 // SPDX-License-Identifier: Apache-2.0
 
+use crate::language::QueryLanguage;
 use crate::output::OutputFormat;
 use crate::table::TableMode;
 use clap::{Arg, ArgAction, Command, value_parser};
@@ -39,6 +40,7 @@ pub struct AppConfig {
     pub query_source: QuerySource,
     pub table_mode: TableMode,
     pub output_path: Option<PathBuf>,
+    pub language: QueryLanguage,
 }
 
 fn is_stdin_piped() -> bool {
@@ -89,6 +91,11 @@ pub fn parse_args() -> AppConfig {
             .help("Read and execute file and exit")
             .value_parser(value_parser!(PathBuf))
             .conflicts_with("query"),
+        #[cfg(feature = "prql")]
+        Arg::new("prql")
+            .long("prql")
+            .help("Write queries in PRQL instead of SQL")
+            .action(ArgAction::SetTrue),
         Arg::new("output")
             .long("output")
             .help("Write result to file")
@@ -168,13 +175,30 @@ pub fn parse_args() -> AppConfig {
         exit(1);
     }
 
+    let language = query_language(&matches);
+
     AppConfig {
         connection,
         statement_options,
         query_source,
         table_mode,
         output_path,
+        language,
     }
+}
+
+#[cfg(feature = "prql")]
+fn query_language(matches: &clap::ArgMatches) -> QueryLanguage {
+    if matches.get_flag("prql") {
+        QueryLanguage::Prql
+    } else {
+        QueryLanguage::Sql
+    }
+}
+
+#[cfg(not(feature = "prql"))]
+fn query_language(_matches: &clap::ArgMatches) -> QueryLanguage {
+    QueryLanguage::Sql
 }
 
 /// Parse all `key=value` values supplied for the argument `id`, exiting with an
@@ -375,6 +399,7 @@ mod tests {
             query_source: QuerySource::Interactive,
             table_mode: TableMode::default(),
             output_path: None,
+            language: QueryLanguage::Sql,
         };
 
         match &config.connection {
@@ -410,6 +435,7 @@ mod tests {
             query_source: QuerySource::Interactive,
             table_mode: TableMode::AsciiMarkdown,
             output_path: None,
+            language: QueryLanguage::Sql,
         };
 
         match &config.connection {
@@ -435,6 +461,7 @@ mod tests {
             query_source: QuerySource::Query("SELECT 1".to_string()),
             table_mode: TableMode::default(),
             output_path: Some(PathBuf::from("output.json")),
+            language: QueryLanguage::Sql,
         };
 
         match &config.connection {

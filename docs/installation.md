@@ -59,3 +59,11 @@ Install from source:
 git clone https://github.com/columnar-tech/databow.git
 cargo install --path databow
 ```
+
+## PRQL
+
+Support for writing queries in [PRQL](https://prql-lang.org) with [`--prql`](reference.md#-prql) is an optional feature. Enable it when installing from crates.io or source:
+
+```sh
+cargo install databow --features prql
+```
