@@ -515,6 +515,20 @@ databow --uri postgresql://admin:quest@localhost:8812/qdb \
     --statement-option adbc.postgresql.use_copy=false
 ```
 
+## Quixote
+
+Install the Quixote driver with dbc:
+
+```sh
+dbc install quixote
+```
+
+Connect to Quixote:
+
+```sh
+databow --driver quixote
+```
+
 ## RisingWave
 
 Install the PostgreSQL driver with dbc:
