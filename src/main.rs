@@ -7,6 +7,7 @@ mod database;
 mod highlighter;
 mod output;
 mod pager;
+mod program_status;
 mod repl;
 mod table;
 mod truncate;
@@ -26,10 +27,8 @@ fn main() {
     let statement_options = database::build_statement_options(statement_options);
 
     if matches!(query_source, QuerySource::Interactive) {
-        let connection = database::initialize_connection(connection).unwrap_or_else(|e| {
-            eprintln!("{e}");
-            exit(1);
-        });
+        program_status::report(program_status::State::Working, Some("Connecting"));
+        let connection = database::initialize_connection(connection).unwrap_or_else(|e| fail(&e));
         repl::run_repl(
             connection,
             table_mode,
@@ -65,19 +64,26 @@ fn main() {
         exit(1);
     }
 
-    let mut connection = database::initialize_connection(connection).unwrap_or_else(|e| {
-        eprintln!("{e}");
-        exit(1);
-    });
-    let result =
-        database::execute_query(&mut connection, &sql, &statement_options).unwrap_or_else(|e| {
-            eprintln!("{e}");
-            exit(1);
-        });
+    program_status::report(program_status::State::Working, Some("Connecting"));
+    let mut connection = database::initialize_connection(connection).unwrap_or_else(|e| fail(&e));
+    program_status::report(program_status::State::Working, Some(&sql));
+    let result = database::execute_query(&mut connection, &sql, &statement_options)
+        .unwrap_or_else(|e| fail(&e));
     if let Err(e) = output_results(&result, table_mode, output_path.as_deref()) {
-        eprintln!("{e}");
-        exit(1);
+        fail(&e);
     }
+    let rows = result.batches.iter().map(|batch| batch.num_rows()).sum();
+    program_status::report(
+        program_status::State::Done,
+        Some(&program_status::rows_message(rows)),
+    );
+}
+
+/// Print `message`, report the failure to the terminal, and exit.
+fn fail(message: &str) -> ! {
+    eprintln!("{message}");
+    program_status::report(program_status::State::Error, Some(message));
+    exit(1);
 }
 
 fn output_results(
