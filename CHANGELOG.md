@@ -22,6 +22,7 @@
 - Add risingwave example
 - Add spurdb example
 - Fix database name in SpurDB connection example
+- Add quixote example
 
 ### ⚙️ Miscellaneous Tasks
 
