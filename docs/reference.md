@@ -246,3 +246,16 @@ Exit databow (alias: `.exit`)
 ```
 > .quit
 ```
+
+## Program Status
+
+databow reports what it is doing to the terminal with the [Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status) (OSC 7501), so terminals that support it can show when a long-running query finishes or fails while you are in another tab or window. Terminals that don't support the protocol ignore it.
+
+| State | When |
+| --- | --- |
+| `working` | Connecting, or running a query (the message is the query) |
+| `done` | A query returned its result (the message is the row count) |
+| `error` | Connecting or a query failed (the message is the error) |
+| `idle` | Waiting at the interactive prompt |
+
+Status is only reported when stdout or stderr is a terminal, and never when `TERM` is `dumb`. Leaving the interactive shell clears the status. To turn it off, set the `DATABOW_NO_PROGRAM_STATUS` environment variable to any non-empty value.

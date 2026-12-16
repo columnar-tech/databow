@@ -5,6 +5,7 @@ use crate::commands::{self, Outcome, ReplState};
 use crate::database;
 use crate::highlighter::SyntectHighlighter;
 use crate::pager::PagerSettings;
+use crate::program_status::{self, State};
 use crate::table::{RenderOptions, TableMode, TruncationOptions};
 use adbc_core::Connection;
 use adbc_core::options::{OptionStatement, OptionValue};
@@ -92,6 +93,7 @@ pub fn run_repl(
         last_result: None,
     };
 
+    program_status::report(State::Idle, None);
     loop {
         let signal = line_editor.read_line(&prompt);
         match signal {
@@ -115,14 +117,20 @@ pub fn run_repl(
                 // Free the previous result before running the next query so
                 // two full results are never held at once.
                 state.last_result = None;
+                program_status::report(State::Working, Some(sql));
                 let batches = match database::execute_query(&mut connection, sql, statement_options)
                 {
                     Ok(result) => result.batches,
                     Err(err) => {
                         eprintln!("{err}");
+                        program_status::report(State::Error, Some(&err));
                         continue;
                     }
                 };
+                // Report before rendering: the pager blocks until the user
+                // has seen the result, but the result is ready now.
+                let rows = batches.iter().map(|batch| batch.num_rows()).sum();
+                program_status::report(State::Done, Some(&program_status::rows_message(rows)));
                 // Resolve per query so terminal resizes are picked up.
                 let options = RenderOptions {
                     mode: state.table_mode,
@@ -135,6 +143,7 @@ pub fn run_repl(
                 state.last_result = Some(batches);
             }
             Ok(Signal::CtrlC) => {
+                program_status::report(State::Idle, None);
                 if ctrl_c_count == 0 {
                     ctrl_c_count = 1;
                 } else {
@@ -147,6 +156,7 @@ pub fn run_repl(
             _ => {}
         }
     }
+    program_status::clear();
 }
 
 #[cfg(test)]
